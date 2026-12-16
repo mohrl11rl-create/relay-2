@@ -1,0 +1,45 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: test, POSTGRES_DB: relay_test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Server build and tests
+        working-directory: server
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/relay_test
+        run: |
+          npm ci
+          npm run build
+          npm test
+      - name: Client type-check and build
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-password
+      JWT_SECRET: ci-only-secret-ci-only-secret-ci-only
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start the app, wait until healthy
+        run: docker compose up -d --build --wait
+      - run: curl --fail http://localhost:4000/api/health
+      - if: failure()
+        run: docker compose logs
+        
