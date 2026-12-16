@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Theme tokens: components use bg-base, text-muted, etc. and never hard-code colors. */
+:root {
+  --rail: #dde2e8; --side: #eef1f4; --base: #ffffff; --raised: #e9edf1; --hover: #e2e7ec;
+  --line: #d5dbe2; --ink: #17202b; --muted: #5b6676; --accent: #0f766e; --on-accent: #ffffff; --danger: #c62b3b; --mention: #fff4d6;
+}
+:root[data-theme="dark"] {
+  --rail: #0e1116; --side: #151a21; --base: #1b212a; --raised: #252c37; --hover: #2b3340;
+  --line: #2e3643; --ink: #e7ebf0; --muted: #93a0b2; --accent: #2dd4bf; --on-accent: #06211d; --danger: #ff6b78; --mention: #3a3320;
+}
+@theme inline {
+  --color-rail: var(--rail); --color-side: var(--side); --color-base: var(--base); --color-raised: var(--raised);
+  --color-hover: var(--hover); --color-line: var(--line); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-accent: var(--accent); --color-on-accent: var(--on-accent); --color-danger: var(--danger); --color-mention: var(--mention);
+}
+html, body, #root { height: 100%; }
+body { background: var(--base); color: var(--ink); font-family: ui-sans-serif, system-ui, sans-serif; overflow: hidden; }
+button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+::placeholder { color: var(--muted); opacity: 1; }
+.field { width: 100%; border-radius: .5rem; background: var(--raised); border: 1px solid var(--line); padding: .5rem .75rem; font-size: 16px; }
+.btn { border-radius: .5rem; background: var(--accent); color: var(--on-accent); padding: .5rem 1rem; font-weight: 600; font-size: .875rem; }
+.btn-ghost { border-radius: .5rem; padding: .4rem .75rem; font-size: .875rem; }
+.btn-ghost:hover { background: var(--hover); }
+.label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; }
