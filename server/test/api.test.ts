@@ -151,6 +151,27 @@ test('direct messages are private', async () => {
   assert.equal((await call(bob.token, 'GET', '/notifications')).body[0].type, 'dm');
 });
 
+test('profiles: customisation, images and validation', async () => {
+  const saved = await call(alice.token, 'PATCH', '/users/me', { pronouns: 'she/her', customStatus: 'Sketching', accentColor: '#3366ff' });
+  assert.equal(saved.body.accentColor, '#3366ff');
+  assert.equal(saved.body.pronouns, 'she/her');
+  assert.equal((await call(alice.token, 'PATCH', '/users/me', { accentColor: 'red;background:url(x)' })).status, 400);
+  assert.equal((await call(alice.token, 'PATCH', '/users/me', { accentColor: null })).body.accentColor, null);
+
+  const image = () => { const f = new FormData(); f.set('file', new Blob([Buffer.from('GIF89a-test')]), 'a.gif'); return f; };
+  assert.ok((await call(alice.token, 'PUT', '/users/me/banner', image())).body.bannerUrl);
+  assert.ok((await call(alice.token, 'PUT', '/users/me/avatar', image())).body.avatarUrl);
+  // Replacing the avatar must not release the banner to the cleanup job.
+  const kept = await db.query('SELECT 1 FROM attachments a JOIN users u ON a.id IN (u.avatar_id, u.banner_id) WHERE u.id = $1 AND a.is_avatar', [alice.id]);
+  assert.equal(kept.length, 2);
+  assert.equal((await call(alice.token, 'DELETE', '/users/me/banner')).body.bannerUrl, null);
+
+  const seen = (await call(eve.token, 'GET', `/users/${alice.id}/profile`)).body;
+  assert.equal(seen.customStatus, 'Sketching');
+  assert.deepEqual(seen.mutualServers, []); // never reveals servers the viewer is not in
+  assert.equal(seen.email, undefined);
+});
+
 test('kicked members stop receiving events immediately', async () => {
   const bobSocket = await listen(bob.token);
   let leaked = false;

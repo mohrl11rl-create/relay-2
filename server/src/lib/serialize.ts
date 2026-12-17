@@ -9,6 +9,11 @@ export const publicUser = (u: any) => ({
   displayName: u.display_name as string,
   avatarUrl: u.avatar_id ? signedFileUrl(u.avatar_id) : null,
   bio: (u.bio ?? '') as string,
+  pronouns: (u.pronouns ?? '') as string,
+  customStatus: (u.custom_status ?? '') as string,
+  accentColor: (u.accent_color ?? null) as string | null,
+  bannerColor: (u.banner_color ?? null) as string | null,
+  bannerUrl: u.banner_id ? signedFileUrl(u.banner_id) : null,
   presence: presenceOf(u.id, u.status),
 });
 
@@ -17,6 +22,7 @@ export async function loadMessages(ids: string[]) {
   const [rows, files, reactions] = await Promise.all([
     query(
       `SELECT m.*, u.username, u.display_name, u.avatar_id, u.status, u.bio,
+              u.pronouns, u.custom_status, u.accent_color, u.banner_color, u.banner_id,
               p.content AS reply_content, pu.display_name AS reply_author
          FROM messages m
          JOIN users u ON u.id = m.author_id

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { api } from './lib/api';
 import type { Dm, Me, Message, Notice, Server, ServerDetails } from './types';
 
-export type Modal = null | 'create' | 'channel' | 'settings' | 'profile' | 'people' | 'appearance';
+export type Modal = null | 'create' | 'channel' | 'settings' | 'profile' | 'people' | 'appearance' | 'view';
 export type Panel = null | 'search' | 'inbox';
 
 interface State {
@@ -20,6 +20,7 @@ interface State {
   typing: Record<string, number>; // userId -> expiry timestamp, current channel only
   notices: Notice[];
   modal: Modal;
+  viewId: string | null; // whose profile card is open
   panel: Panel;
   drawer: boolean;
   membersOpen: boolean;
@@ -36,13 +37,14 @@ interface State {
   openChannel: (id: string | null, focusId?: string) => Promise<void>;
   loadOlder: () => Promise<void>;
   jumpTo: (m: Message) => Promise<void>;
+  viewProfile: (userId: string) => void;
 }
 
 const PAGE = 50;
 
 export const useStore = create<State>((set, get) => ({
   me: null, servers: [], serverId: null, details: null, dms: [], channelId: null, messages: [], hasMore: false,
-  historical: false, focusId: null, unread: {}, typing: {}, notices: [], modal: null, panel: null, drawer: true,
+  historical: false, focusId: null, unread: {}, typing: {}, notices: [], modal: null, viewId: null, panel: null, drawer: true,
   membersOpen: false, error: null, voice: { channelId: null, muted: false, rooms: {} },
 
   set: (patch) => set(patch),
@@ -90,6 +92,8 @@ export const useStore = create<State>((set, get) => ({
     const older = await api<Message[]>(`/channels/${channelId}/messages?before=${messages[0].id}`);
     if (get().channelId === channelId) set({ messages: [...older, ...get().messages], hasMore: older.length === PAGE });
   },
+
+  viewProfile: (userId) => set({ viewId: userId, modal: 'view' }),
 
   jumpTo: async (m) => {
     const dm = get().dms.some((d) => d.id === m.channelId);

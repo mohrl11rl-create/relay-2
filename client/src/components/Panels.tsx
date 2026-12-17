@@ -57,25 +57,18 @@ function Inbox() {
 }
 
 function Members() {
-  const { details, me, run, selectServer, openChannel, set, loadDms } = useStore();
+  const { details, set, viewProfile } = useStore();
   if (!details) return null;
-  const message = (m: Member) => m.id !== me?.id && void run(async () => {
-    const dm = await api('/dms', 'POST', { userId: m.id });
-    await selectServer(null);
-    await loadDms();
-    await openChannel(dm.id);
-    set({ membersOpen: false });
-  });
   const group = (label: string, members: Member[]) => (
     <section className="mb-4">
       <h3 className="text-xs font-semibold text-muted">{label} — {members.length}</h3>
       <ul>{members.map((m) => (
         <li key={m.id}>
-          <button onClick={() => message(m)} title={m.id === me?.id ? 'You' : `Message ${m.displayName}`}
+          <button onClick={() => viewProfile(m.id)} title={`View ${m.displayName}'s profile`}
             className={`flex w-full items-center gap-2 rounded-lg p-1.5 text-left hover:bg-hover ${m.presence === 'offline' ? 'opacity-50' : ''}`}>
             <Avatar user={m} size={32} status />
             <span className="min-w-0"><span className="block truncate" style={{ color: details.roles.find((r) => m.roleIds.includes(r.id))?.color }}>{m.displayName}{m.id === details.ownerId && ' 👑'}</span>
-              {m.bio && <span className="block truncate text-xs text-muted">{m.bio}</span>}</span>
+              {m.presence !== 'offline' && m.customStatus && <span className="block truncate text-xs text-muted">{m.customStatus}</span>}</span>
           </button>
         </li>
       ))}</ul>

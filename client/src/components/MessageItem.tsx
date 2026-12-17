@@ -21,6 +21,7 @@ function MessageItem({ message: m, meId, canModerate, canSend, onReply, color, f
   const [editing, setEditing] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const run = useStore((s) => s.run);
+  const viewProfile = useStore((s) => s.viewProfile);
   const mine = m.author.id === meId;
 
   const react = (emoji: string) => {
@@ -34,11 +35,11 @@ function MessageItem({ message: m, meId, canModerate, canSend, onReply, color, f
 
   return (
     <li id={`m-${m.id}`} tabIndex={0} className={`message group relative flex gap-3 px-4 py-2 hover:bg-side focus:bg-side ${focused ? 'bg-mention' : ''}`}>
-      <span className="message-avatar shrink-0"><Avatar user={m.author} /></span>
+      <button className="message-avatar shrink-0 self-start" onClick={() => viewProfile(m.author.id)} aria-label={`View ${m.author.displayName}'s profile`}><Avatar user={m.author} /></button>
       <div className="min-w-0 flex-1">
         {m.replyTo && <p className="truncate text-xs text-muted">↪ <b>{m.replyTo.author}</b> {m.replyTo.content || 'attachment'}</p>}
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-semibold" style={{ color }}>{m.author.displayName}</span>
+          <button className="font-semibold hover:underline" style={{ color }} onClick={() => viewProfile(m.author.id)}>{m.author.displayName}</button>
           <time className="text-xs text-muted" dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</time>
         </p>
         {editing !== null ? (

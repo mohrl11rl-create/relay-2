@@ -219,6 +219,36 @@
                       "dnd",
                       "invisible"
                     ]
+                  },
+                  "pronouns": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "customStatus": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "accentColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "bannerColor": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               }
@@ -274,6 +304,40 @@
         }
       }
     },
+    "/api/users/{userId}/profile": {
+      "get": {
+        "summary": "Public profile and servers we share",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "{ \"error\": string }"
+          }
+        }
+      }
+    },
     "/api/files": {
       "post": {
         "summary": "Upload an attachment (multipart field \"file\")",
@@ -302,6 +366,77 @@
     "/api/users/me/avatar": {
       "put": {
         "summary": "Upload a new avatar (multipart field \"file\")",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "{ \"error\": string }"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove my avatar",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "{ \"error\": string }"
+          }
+        }
+      }
+    },
+    "/api/users/me/banner": {
+      "put": {
+        "summary": "Upload a new banner (multipart field \"file\")",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "description": "{ \"error\": string }"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove my banner",
         "tags": [
           "users"
         ],

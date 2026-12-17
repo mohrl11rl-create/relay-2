@@ -32,7 +32,7 @@ export function sniffImage(b: Buffer): string | null {
 
 async function store(userId: string, file: Express.Multer.File, isAvatar: boolean) {
   const mime = sniffImage(file.buffer) ?? 'application/octet-stream';
-  if (isAvatar && !mime.startsWith('image/')) throw badRequest('Avatar must be a PNG, JPEG, GIF or WebP image');
+  if (isAvatar && !mime.startsWith('image/')) throw badRequest('Profile images must be PNG, JPEG, GIF or WebP');
   // multer exposes names as latin1; recover UTF-8 and strip any path or control characters.
   const name = path.basename(Buffer.from(file.originalname, 'latin1').toString('utf8')).replace(/[\x00-\x1f]/g, '').slice(0, 120) || 'file';
   const row = await one(
@@ -51,17 +51,27 @@ route({
   },
 });
 
-route({
-  method: 'put', path: '/users/me/avatar', summary: 'Upload a new avatar (multipart field "file")', use: [uploadLimit, upload],
-  handler: async ({ req, userId }) => {
-    if (!req.file) throw forbidden('No file provided');
-    const f = await store(userId, req.file, true);
-    await query('UPDATE attachments SET is_avatar = false WHERE uploader_id = $1 AND is_avatar AND id <> $2', [userId, f.id]);
-    const user = await one('UPDATE users SET avatar_id = $2 WHERE id = $1 RETURNING *', [userId, f.id]);
+/* Profile images. `is_avatar` marks a file as a profile image, which protects it from the cleanup job. */
+for (const [kind, column] of [['avatar', 'avatar_id'], ['banner', 'banner_id']] as const) {
+  const replace = async (userId: string, fileId: string | null) => {
+    const old = await one(`SELECT ${column} AS id FROM users WHERE id = $1`, [userId]);
+    if (old?.id) await query('UPDATE attachments SET is_avatar = false WHERE id = $1', [old.id]);
+    const user = await one(`UPDATE users SET ${column} = $2 WHERE id = $1 RETURNING *`, [userId, fileId]);
     await broadcastPresence(userId, true);
     return publicUser(user);
-  },
-});
+  };
+  route({
+    method: 'put', path: `/users/me/${kind}`, summary: `Upload a new ${kind} (multipart field "file")`, use: [uploadLimit, upload],
+    handler: async ({ req, userId }) => {
+      if (!req.file) throw badRequest('No file provided');
+      return replace(userId, (await store(userId, req.file, true)).id);
+    },
+  });
+  route({
+    method: 'delete', path: `/users/me/${kind}`, summary: `Remove my ${kind}`,
+    handler: async ({ userId }) => replace(userId, null),
+  });
+}
 
 route({
   method: 'get', path: '/files/:fileId', summary: 'Download a file through its signed URL', public: true,

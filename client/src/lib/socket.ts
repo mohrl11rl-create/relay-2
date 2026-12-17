@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client';
 import { useStore } from '../store';
 import type { Message, Notice } from '../types';
-import { getToken, refreshSession } from './api';
+import { api, getToken, refreshSession } from './api';
 import { bindVoiceEvents, teardown } from './voice';
 
 // The auth callback runs on every (re)connect, so it always sends the current token.
@@ -67,9 +67,12 @@ export function connectSocket() {
     const s = get();
     void s.run(async () => { await s.loadServers(); if (s.serverId === serverId) await s.refreshDetails(); });
   });
-  socket.on('user:changed', () => {
+  socket.on('user:changed', ({ userId }) => {
     const s = get();
-    void s.run(async () => { await Promise.all([s.loadDms(), s.refreshDetails()]); });
+    void s.run(async () => {
+      const [profile] = await Promise.all([api(`/users/${userId}/profile`), s.loadDms(), s.refreshDetails()]);
+      set((st) => ({ messages: st.messages.map((m) => (m.author.id === userId ? { ...m, author: profile } : m)) }));
+    });
   });
   socket.on('dm:changed', () => void get().loadDms());
   socket.on('notification:new', (n: Notice) => {

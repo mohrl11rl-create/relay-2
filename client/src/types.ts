@@ -1,5 +1,7 @@
 export type Presence = 'online' | 'idle' | 'dnd' | 'offline';
-export interface User { id: string; username: string; displayName: string; avatarUrl: string | null; bio: string; presence: Presence }
+export interface User { id: string; username: string; displayName: string; avatarUrl: string | null; bio: string; presence: Presence;
+  pronouns: string; customStatus: string; accentColor: string | null; bannerColor: string | null; bannerUrl: string | null }
+export interface Profile extends User { createdAt: string; mutualServers: { id: string; name: string }[] }
 export interface Me extends User { email: string; status: 'online' | 'idle' | 'dnd' | 'invisible' }
 export interface Server { id: string; name: string; ownerId: string }
 export interface Channel { id: string; serverId: string; type: 'text' | 'voice'; name: string }

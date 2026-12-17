@@ -98,7 +98,9 @@ export default function Chat() {
     <main className="flex min-w-0 flex-1 flex-col bg-base">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line px-3">
         <button className="btn-ghost md:hidden" onClick={() => s.set({ drawer: true })} aria-label="Open navigation"><Icon d={icons.menu} /></button>
-        <h1 className="mr-auto truncate font-bold">{title ? `${channel ? '# ' : '@ '}${title}` : 'Relay'}</h1>
+        <h1 className="mr-auto truncate font-bold">
+          {dm ? <button className="hover:underline" onClick={() => s.viewProfile(dm.user.id)}>@ {title}</button> : title ? `# ${title}` : 'Relay'}
+        </h1>
         <button className="btn-ghost" onClick={() => s.set({ panel: s.panel === 'search' ? null : 'search' })} aria-label="Search"><Icon d={icons.search} /></button>
         <button className="btn-ghost relative" aria-label={`Notifications, ${unreadCount} unread`}
           onClick={() => {

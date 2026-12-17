@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { useStore } from '../store';
-import { Perm, type Me, type Role, type ServerDetails, type User } from '../types';
+import { Perm, type Role, type ServerDetails, type User } from '../types';
 import AppearanceModal from './AppearanceModal';
+import { EditProfile, ViewProfile } from './Profile';
 import { Avatar, Modal } from './ui';
 
 const values = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>; };
@@ -146,35 +147,6 @@ function ServerSettings({ close }: { close: () => void }) {
   );
 }
 
-function Profile({ close }: { close: () => void }) {
-  const { me, run, set } = useStore();
-  if (!me) return null;
-  return (
-    <Modal title="Your profile" onClose={close}>
-      <label className="flex cursor-pointer items-center gap-3">
-        <Avatar user={me} size={72} /><span className="btn-ghost border border-line">Change avatar</span>
-        <input type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp" onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const form = new FormData();
-          form.set('file', file);
-          void run(async () => { const u = await api<User>('/users/me/avatar', 'PUT', form); set({ me: { ...me, avatarUrl: u.avatarUrl } }); });
-        }} />
-      </label>
-      <form className="space-y-3" onSubmit={(e) => { const v = values(e); void run(async () => { set({ me: await api<Me>('/users/me', 'PATCH', v) }); close(); }); }}>
-        <label className="block"><span className="label">Display name</span><input className="field" name="displayName" defaultValue={me.displayName} required maxLength={32} /></label>
-        <label className="block"><span className="label">About me</span><input className="field" name="bio" defaultValue={me.bio} maxLength={190} /></label>
-        <label className="block"><span className="label">Status</span>
-          <select className="field" name="status" defaultValue={me.status}>
-            <option value="online">Online</option><option value="idle">Idle</option><option value="dnd">Do not disturb</option><option value="invisible">Invisible</option>
-          </select>
-        </label>
-        <button className="btn">Save</button>
-      </form>
-    </Modal>
-  );
-}
-
 function People({ close }: { close: () => void }) {
   const { run, loadDms, openChannel, set } = useStore();
   const [users, setUsers] = useState<User[] | null>(null);
@@ -207,6 +179,6 @@ function People({ close }: { close: () => void }) {
 export default function Modals() {
   const { modal, set } = useStore();
   if (!modal) return null;
-  const Component = { create: CreateServer, channel: CreateChannel, settings: ServerSettings, profile: Profile, people: People, appearance: AppearanceModal }[modal];
+  const Component = { create: CreateServer, channel: CreateChannel, settings: ServerSettings, profile: EditProfile, view: ViewProfile, people: People, appearance: AppearanceModal }[modal];
   return <Component close={() => set({ modal: null, error: null })} />;
 }
