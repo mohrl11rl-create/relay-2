@@ -5,12 +5,6 @@ import { useStore } from '../store';
 import { Perm, type Channel } from '../types';
 import { Avatar, Icon, icons } from './ui';
 
-export function toggleTheme() {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('theme', next); } catch { /* private mode */ }
-}
-
 export default function Sidebar() {
   const s = useStore();
   const can = (p: number) => !!s.details && (s.details.myPermissions & p) !== 0;
@@ -94,7 +88,7 @@ export default function Sidebar() {
               <Avatar user={{ ...s.me, presence: s.me.status === 'invisible' ? 'offline' : s.me.status }} size={34} status />
               <span className="min-w-0"><span className="block truncate text-sm font-semibold">{s.me.displayName}</span><span className="block truncate text-xs text-muted">@{s.me.username}</span></span>
             </button>
-            <button className="btn-ghost" onClick={toggleTheme} aria-label="Toggle light or dark theme"><Icon d={icons.sun} size={18} /></button>
+            <button className="btn-ghost" onClick={() => s.set({ modal: 'appearance' })} aria-label="Appearance" title="Appearance"><Icon d={icons.palette} size={18} /></button>
             <button className="btn-ghost text-xs" onClick={() => void s.run(async () => { await api('/auth/logout', 'POST'); location.reload(); })}>Log out</button>
           </footer>
         )}

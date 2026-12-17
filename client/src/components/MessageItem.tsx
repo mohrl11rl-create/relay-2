@@ -33,8 +33,8 @@ function MessageItem({ message: m, meId, canModerate, canSend, onReply, color, f
   };
 
   return (
-    <li id={`m-${m.id}`} tabIndex={0} className={`group relative flex gap-3 px-4 py-2 hover:bg-side focus:bg-side ${focused ? 'bg-mention' : ''}`}>
-      <Avatar user={m.author} />
+    <li id={`m-${m.id}`} tabIndex={0} className={`message group relative flex gap-3 px-4 py-2 hover:bg-side focus:bg-side ${focused ? 'bg-mention' : ''}`}>
+      <span className="message-avatar shrink-0"><Avatar user={m.author} /></span>
       <div className="min-w-0 flex-1">
         {m.replyTo && <p className="truncate text-xs text-muted">↪ <b>{m.replyTo.author}</b> {m.replyTo.content || 'attachment'}</p>}
         <p className="flex flex-wrap items-baseline gap-x-2">

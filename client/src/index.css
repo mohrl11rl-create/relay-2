@@ -1,13 +1,20 @@
 @import "tailwindcss";
 
-/* Theme tokens: components use bg-base, text-muted, etc. and never hard-code colors. */
+/* Theme tokens: components use bg-base, text-muted, etc. and never hard-code colors.
+   Surfaces share one hue (--bg-h / --bg-s) with fixed lightness, so any color stays readable.
+   The hue variables are overridden at runtime by lib/appearance.ts. */
 :root {
-  --rail: #dde2e8; --side: #eef1f4; --base: #ffffff; --raised: #e9edf1; --hover: #e2e7ec;
-  --line: #d5dbe2; --ink: #17202b; --muted: #5b6676; --accent: #0f766e; --on-accent: #ffffff; --danger: #c62b3b; --mention: #fff4d6;
+  --bg-h: 218; --bg-s: 48%; --accent-h: 199;
+  --rail: hsl(var(--bg-h) var(--bg-s) 83%); --side: hsl(var(--bg-h) var(--bg-s) 90%); --base: hsl(var(--bg-h) var(--bg-s) 96%);
+  --raised: hsl(var(--bg-h) var(--bg-s) 92%); --hover: hsl(var(--bg-h) var(--bg-s) 85%); --line: hsl(var(--bg-h) var(--bg-s) 79%);
+  --ink: hsl(var(--bg-h) 40% 12%); --muted: hsl(var(--bg-h) 22% 34%);
+  --accent: hsl(var(--accent-h) 80% 26%); --on-accent: #ffffff; --danger: #b81f31; --mention: #fff0c2;
 }
 :root[data-theme="dark"] {
-  --rail: #0e1116; --side: #151a21; --base: #1b212a; --raised: #252c37; --hover: #2b3340;
-  --line: #2e3643; --ink: #e7ebf0; --muted: #93a0b2; --accent: #2dd4bf; --on-accent: #06211d; --danger: #ff6b78; --mention: #3a3320;
+  --rail: hsl(var(--bg-h) var(--bg-s) 9%); --side: hsl(var(--bg-h) var(--bg-s) 13%); --base: hsl(var(--bg-h) var(--bg-s) 17%);
+  --raised: hsl(var(--bg-h) var(--bg-s) 22%); --hover: hsl(var(--bg-h) var(--bg-s) 26%); --line: hsl(var(--bg-h) var(--bg-s) 28%);
+  --ink: hsl(var(--bg-h) 30% 94%); --muted: hsl(var(--bg-h) 28% 73%);
+  --accent: hsl(var(--accent-h) 85% 68%); --on-accent: hsl(var(--bg-h) 50% 8%); --danger: #ff8591; --mention: #4a3f1c;
 }
 @theme inline {
   --color-rail: var(--rail); --color-side: var(--side); --color-base: var(--base); --color-raised: var(--raised);
@@ -25,3 +32,12 @@ dialog::backdrop { background: rgb(0 0 0 / .6); }
 .btn-ghost { border-radius: .5rem; padding: .4rem .75rem; font-size: .875rem; }
 .btn-ghost:hover { background: var(--hover); }
 .label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; }
+
+.hue-slider { appearance: none; height: .75rem; border-radius: 1rem;
+  background: linear-gradient(to right, hsl(0 50% 40%), hsl(60 50% 40%), hsl(120 50% 40%), hsl(180 50% 40%), hsl(240 50% 40%), hsl(300 50% 40%), hsl(359 50% 40%)); }
+.hue-slider::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; border: 2px solid #111; }
+
+/* Compact message spacing */
+:root[data-density="compact"] .message { padding-block: .1rem; }
+:root[data-density="compact"] .message > .message-avatar { height: 0; overflow: hidden; visibility: hidden; width: 0; }
+:root[data-density="compact"] .message { gap: 0; }

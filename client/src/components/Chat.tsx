@@ -40,14 +40,14 @@ function Composer({ channelId, placeholder, canAttach, reply, clearReply }: { ch
           {files.map((f) => <li key={f.id} className="rounded border border-line px-2">{f.name} <button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((x) => x.id !== f.id))}>✕</button></li>)}
         </ul>
       )}
-      <div className="flex items-end gap-2 rounded-xl border border-line bg-raised p-2">
+      <div className="flex items-end gap-2 rounded-xl border border-line bg-raised p-2 focus-within:border-accent">
         {canAttach && (
           <label className="cursor-pointer p-1.5 text-muted hover:text-ink" aria-label="Attach files">
             <Icon d={icons.clip} />
             <input type="file" multiple hidden onChange={(e) => { if (e.target.files) void upload(e.target.files); e.target.value = ''; }} />
           </label>
         )}
-        <textarea className="max-h-40 min-w-0 flex-1 resize-none bg-transparent py-1 text-base outline-none [field-sizing:content]" rows={1} maxLength={4000}
+        <textarea className="max-h-40 min-w-0 flex-1 resize-none bg-transparent py-1 text-base focus-visible:!outline-none [field-sizing:content]" rows={1} maxLength={4000}
           value={text} placeholder={placeholder} aria-label={placeholder}
           onChange={(e) => { setText(e.target.value); socket.emit('typing', { channelId }); }}
           onPaste={(e) => { if (canAttach && e.clipboardData.files.length) { e.preventDefault(); void upload(e.clipboardData.files); } }}

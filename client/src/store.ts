@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { api } from './lib/api';
 import type { Dm, Me, Message, Notice, Server, ServerDetails } from './types';
 
-export type Modal = null | 'create' | 'channel' | 'settings' | 'profile' | 'people';
+export type Modal = null | 'create' | 'channel' | 'settings' | 'profile' | 'people' | 'appearance';
 export type Panel = null | 'search' | 'inbox';
 
 interface State {

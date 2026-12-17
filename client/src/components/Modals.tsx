@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { useStore } from '../store';
 import { Perm, type Me, type Role, type ServerDetails, type User } from '../types';
+import AppearanceModal from './AppearanceModal';
 import { Avatar, Modal } from './ui';
 
 const values = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>; };
@@ -206,6 +207,6 @@ function People({ close }: { close: () => void }) {
 export default function Modals() {
   const { modal, set } = useStore();
   if (!modal) return null;
-  const Component = { create: CreateServer, channel: CreateChannel, settings: ServerSettings, profile: Profile, people: People }[modal];
+  const Component = { create: CreateServer, channel: CreateChannel, settings: ServerSettings, profile: Profile, people: People, appearance: AppearanceModal }[modal];
   return <Component close={() => set({ modal: null, error: null })} />;
 }
